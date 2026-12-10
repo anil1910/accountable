@@ -47,10 +47,10 @@ Delete always asks first, and the dialog names what will happen. For example: "D
 ### Screens
 
 - **Dashboard** has four parts:
-  - KPI tiles: open pipeline value, expected revenue, revenue won this month, and overdue follow-ups.
+  - A header panel with today's date, three big figures (expected revenue, open pipeline value and revenue won this month), and a bar showing open value split by stage.
   - A line chart of revenue won per month, and a bar chart of deals won per month, both for the last 12 months.
-  - A funnel of value by stage.
-  - Recent activity (the last 10 entries), and follow-ups split into Overdue and Upcoming, each with a Done checkbox.
+  - A funnel of value by stage, drawn as one column per stage, with the share of value kept from one stage to the next.
+  - A right-hand column with follow-ups, split into Overdue and Next 7 days with a count and a Done checkbox on each, and recent activity (the last 10 entries) shown as a timeline.
 - **Organizations, Contacts, Deals** are tables. Each has search across its text columns, sorting by clicking a heading, an Add button, and edit and delete on every row. Contacts can also be filtered by status. Late deals show a "Late" tag.
 - **Record pages** show:
   - Organization: its details, its contacts and its deals.
@@ -62,6 +62,10 @@ Delete always asks first, and the dialog names what will happen. For example: "D
   - One column per stage, and cards can be dragged between columns and within a column. A card stays where it is dropped.
   - Each column has a "+" that adds a deal at that stage.
   - The board shows the total value and expected revenue of open deals, and each column shows its own figures. They update as soon as a card is dropped.
+  - A strip above the board shows the open value split by stage.
+  - Each card shows its probability, value, expected value, main contact and close date.
+  - Won and Lost sit to the right of the open stages, with a gap between them, and their cards are smaller.
+  - While a card is dragged, the place it will land is marked.
 
 ### Running
 
@@ -115,10 +119,13 @@ The API returns whole lists, and the tables search and sort in the browser. That
 
 ### Look
 
+The chosen design is mockup B: [docs/mockups/mockup-b-topbar.html](mockups/mockup-b-topbar.html), with a screenshot in [mockup-b-topbar.png](mockups/mockup-b-topbar.png). Build to match it. Mockups A and C are kept only for reference.
+
 The look follows the brand guidelines:
 
-- **Surfaces:** the page is `#F0F4F5`, and panels and cards are white with rounded corners (12px), a soft shadow and no outline. The sidebar is Midnight `#073B4C` with Sea Mist `#CDD8DB` text, and the active item is marked with Sea Green.
-- **Type:** Instrument Sans for everything. Instrument Serif only for the dashboard greeting line. JetBrains Mono for every number, amount and date in tables, cards and KPI tiles.
+- **Surfaces:** the page is `#F0F4F5`, and panels and cards are white with rounded corners (18px for panels, 12px for cards), a soft shadow and no outline.
+- **Navigation:** a white bar across the top has the wordmark, then round tabs for the five sections, with the current tab in Midnight `#073B4C` and white text. On the right are search, a Sea Green "+ New deal" button and the user's initials.
+- **Type:** Instrument Sans for everything. Instrument Serif only for the dashboard's date heading and the one-line summary under a page title. JetBrains Mono for every number, amount and date in tables, cards and figures.
 - **Stage colors:**
   - New: Sea Mist
   - Qualified: Cerulean

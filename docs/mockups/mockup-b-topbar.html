@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accountable mockup B: Top bar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F0F4F5; --ink:#073B4C; --ink2:rgba(7,59,76,.68); --ink3:rgba(7,59,76,.46);
+    --mist:#CDD8DB; --green:#06D6A0; --green-ink:#037A5B; --mari:#FFC145; --coral:#F78C6B; --blue:#118AB2;
+    --rasp:#EF476F; --rasp-ink:#C2224B; --line:#EEF2F3;
+    --shadow:0 1px 2px rgba(7,59,76,.05),0 6px 20px rgba(7,59,76,.06);
+    --sans:'Instrument Sans',system-ui,sans-serif; --serif:'Instrument Serif',Georgia,serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#DCE4E6;font-family:var(--sans);color:var(--ink);padding:32px;display:grid;gap:32px;justify-content:center}
+  .label{font:600 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:-20px}
+  .screen{width:1440px;height:960px;background:var(--bg);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(7,59,76,.15)}
+  .mono{font-family:var(--mono)}
+
+  .top{height:68px;background:#fff;display:flex;align-items:center;padding:0 32px;gap:32px;box-shadow:0 1px 0 rgba(7,59,76,.06)}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px}
+  .logo{width:28px;height:28px;border-radius:50%;background:var(--ink);position:relative}
+  .logo:after{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--green)}
+  .tabs{display:flex;gap:4px;margin-left:24px}
+  .tabs a{padding:8px 14px;border-radius:999px;font-size:14.5px;font-weight:500;color:var(--ink2)}
+  .tabs a.on{background:var(--ink);color:#fff}
+  .tr{margin-left:auto;display:flex;gap:12px;align-items:center}
+  .search{background:var(--bg);border-radius:999px;padding:9px 16px;width:240px;color:var(--ink3);font-size:14px}
+  .btn{background:var(--green);color:var(--ink);font-weight:600;font-size:14px;padding:9px 16px;border-radius:999px}
+  .me{width:34px;height:34px;border-radius:50%;background:var(--mari);display:grid;place-items:center;font-weight:600;font-size:13px}
+
+  .body{flex:1;padding:24px 32px;min-height:0}
+  .panel{background:#fff;border-radius:18px;box-shadow:var(--shadow);padding:20px 22px}
+  h2{font-size:15px;font-weight:600}
+  .sub{font-size:12.5px;color:var(--ink3)}
+  .ph{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+
+  /* dashboard */
+  .dash{display:grid;grid-template-columns:1fr 372px;gap:20px;height:100%}
+  .left{display:grid;grid-template-rows:auto auto 1fr;gap:20px;min-height:0}
+  .hero{display:grid;grid-template-columns:auto 1fr;gap:40px;align-items:end}
+  .day{font-family:var(--serif);font-size:42px;line-height:1;letter-spacing:-.01em}
+  .day em{color:var(--ink3)}
+  .bigs{display:flex;gap:36px;margin-top:20px}
+  .big .k{font-size:13px;color:var(--ink2)}
+  .big .v{font:600 30px var(--mono);letter-spacing:-.03em;margin-top:4px}
+  .big .v small{font-size:13px;color:var(--ink3);font-weight:500;margin-left:3px}
+  .big.lead .v{font-size:38px}
+  .pipebar .k{font-size:13px;color:var(--ink2);margin-bottom:8px;display:flex;justify-content:space-between}
+  .seg{display:flex;gap:2px;height:16px}
+  .seg span{border-radius:4px}
+  .seglab{display:flex;gap:2px;margin-top:8px}
+  .seglab div{font-size:12px;line-height:1.35}
+  .seglab b{display:block;font:500 12px var(--mono);color:var(--ink2)}
+  .bottom{display:grid;grid-template-columns:1fr 1fr;gap:20px;min-height:0}
+  svg text{font-family:var(--mono);font-size:11px;fill:var(--ink3)}
+  .grid{stroke:#E9EEF0}
+
+  .right{display:flex;flex-direction:column;gap:20px;min-height:0}
+  .count{font:600 11px var(--mono);padding:2px 8px;border-radius:999px;background:rgba(239,71,111,.12);color:var(--rasp-ink);margin-left:6px}
+  .count.n{background:var(--bg);color:var(--ink2)}
+  .fh{display:flex;align-items:center;font-size:13px;font-weight:600;margin:10px 0 4px}
+  .fu{display:grid;grid-template-columns:18px 1fr auto;gap:10px;padding:8px 0;font-size:13.5px}
+  .chk{width:17px;height:17px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--mist);margin-top:1px}
+  .fu .m{font-size:12.5px;color:var(--ink3)}
+  .when{font:500 12px var(--mono);color:var(--ink2)}
+  .when.over{color:var(--rasp-ink)}
+  .tl{position:relative;padding-left:22px;margin-top:6px}
+  .tl:before{content:"";position:absolute;left:6px;top:8px;bottom:8px;width:2px;background:var(--line);border-radius:2px}
+  .ev{position:relative;padding:7px 0 9px;font-size:13.5px}
+  .ev:before{content:"";position:absolute;left:-21px;top:11px;width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px #fff}
+  .ev .m{font-size:12.5px;color:var(--ink3);margin-top:1px}
+  .ev .w{font:500 11.5px var(--mono);color:var(--ink3);float:right}
+
+  /* pipeline */
+  .pipe{display:flex;flex-direction:column;gap:18px;height:100%}
+  .phead{display:flex;align-items:flex-end;justify-content:space-between}
+  h1{font-size:30px;font-weight:700;letter-spacing:-.01em}
+  .h1sub{font-family:var(--serif);font-size:19px;color:var(--ink2);margin-top:2px}
+  .summary{display:grid;grid-template-columns:auto auto 1fr;gap:36px;align-items:center;padding:16px 22px}
+  .board{display:grid;grid-template-columns:repeat(4,1fr) 18px repeat(2,.82fr);gap:12px;flex:1;min-height:0}
+  .sep{display:flex;justify-content:center}
+  .sep span{width:2px;background:rgba(7,59,76,.1);border-radius:2px;margin:6px 0}
+  .col{display:flex;flex-direction:column;gap:10px;min-height:0}
+  .colh{background:#fff;border-radius:14px;padding:12px 14px;box-shadow:var(--shadow)}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:13px;padding:4px 10px;border-radius:999px}
+  .pill i{font:600 11px var(--mono);font-style:normal;opacity:.8}
+  .figs{display:grid;grid-template-columns:1fr 1fr;margin-top:10px;font-size:11.5px;color:var(--ink3)}
+  .figs b{display:block;font:600 13px var(--mono);color:var(--ink);margin-top:1px}
+  .card{background:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 1px 2px rgba(7,59,76,.06)}
+  .card .top2{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .card .dn{font-weight:600;font-size:14px}
+  .card .on{font-size:12.5px;color:var(--ink2);margin-top:1px}
+  .prob{font:600 11px var(--mono);padding:2px 6px;border-radius:6px;background:var(--bg);color:var(--ink2)}
+  .card .vals{display:flex;flex-direction:column;gap:2px;margin-top:10px}
+  .card .v{font:600 14px var(--mono);white-space:nowrap}
+  .card .e{font:500 11.5px var(--mono);color:var(--ink3);white-space:nowrap}
+  .figs b{white-space:nowrap}
+  .card .ft{display:flex;justify-content:space-between;margin-top:8px;padding-top:8px;box-shadow:0 -1px 0 var(--line);font-size:12px;color:var(--ink2)}
+  .card .ft .d{font-family:var(--mono);font-size:11.5px}
+  .late .ft .d{color:var(--rasp-ink);font-weight:600}
+  .tag{font:600 11px var(--sans);padding:2px 7px;border-radius:6px;background:rgba(239,71,111,.12);color:var(--rasp-ink)}
+  .slot{border-radius:12px;height:58px;background:repeating-linear-gradient(135deg,rgba(6,214,160,.10) 0 8px,rgba(6,214,160,.04) 8px 16px);display:grid;place-items:center;font-size:12.5px;color:var(--green-ink);font-weight:600}
+  .add{font-size:13px;color:var(--ink2);font-weight:500;padding:6px 4px}
+  .mini{background:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 1px 2px rgba(7,59,76,.06);font-size:13px}
+  .mini .r{display:flex;justify-content:space-between;margin-top:3px;font:500 11.5px var(--mono);color:var(--ink3)}
+  .mini .r b{color:var(--ink);font-weight:600}
+</style>
+</head>
+<body>
+
+<div class="label">Mockup B: Top bar. Dashboard</div>
+<section class="screen">
+  <div class="top" data-on="Dashboard"></div>
+  <div class="body">
+    <div class="dash">
+      <div class="left">
+        <div class="panel">
+          <div class="hero">
+            <div>
+              <div class="day">Thursday, <em>December 10</em></div>
+              <div class="bigs">
+                <div class="big lead"><div class="k">Expected revenue</div><div class="v">$175,175<small>USD</small></div></div>
+                <div class="big"><div class="k">Open pipeline</div><div class="v" style="margin-top:12px">$392,700<small>USD</small></div></div>
+                <div class="big"><div class="k">Won this month</div><div class="v" style="margin-top:12px">$34,000<small>USD</small></div></div>
+              </div>
+            </div>
+            <div class="pipebar">
+              <div class="k"><span>Open pipeline by stage · USD</span><span class="mono" style="font-size:12px">11 deals</span></div>
+              <div class="seg" id="seg1"></div>
+              <div class="seglab" id="seglab1"></div>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="ph"><h2>Revenue won by month</h2><span class="sub">$749,000 USD won in the last 12 months · December to date</span></div>
+          <div id="line2"></div>
+        </div>
+        <div class="bottom">
+          <div class="panel"><div class="ph"><h2>Deals won by month</h2><span class="sub">56 deals in 12 months</span></div><div id="bar2"></div></div>
+          <div class="panel"><div class="ph"><h2>Sales funnel</h2><span class="sub">Value that reached each stage · USD</span></div><div id="fun2"></div></div>
+        </div>
+      </div>
+
+      <div class="right">
+        <div class="panel">
+          <div class="ph"><h2>Follow-ups</h2><span class="sub">Tick to mark done</span></div>
+          <div class="fh">Overdue<span class="count">3</span></div>
+          <div id="over2"></div>
+          <div class="fh">Next 7 days<span class="count n">3</span></div>
+          <div id="up2"></div>
+        </div>
+        <div class="panel" style="flex:1">
+          <div class="ph"><h2>Recent activity</h2><span class="sub">All contacts and deals</span></div>
+          <div class="tl" id="tl2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="label">Mockup B: Top bar. Pipeline</div>
+<section class="screen">
+  <div class="top" data-on="Pipeline"></div>
+  <div class="body">
+    <div class="pipe">
+      <div class="phead">
+        <div><h1>Pipeline</h1><div class="h1sub">Eleven open deals, two won this month.</div></div>
+      </div>
+      <div class="panel summary">
+        <div class="big"><div class="k">Open value</div><div class="v" style="font-size:24px">$392,700<small>USD</small></div></div>
+        <div class="big"><div class="k">Expected revenue</div><div class="v" style="font-size:24px">$175,175<small>USD</small></div></div>
+        <div class="pipebar"><div class="seg" id="seg2"></div><div class="seglab" id="seglab2"></div></div>
+      </div>
+      <div class="board" id="board2"></div>
+    </div>
+  </div>
+</section>
+
+<script>
+document.querySelectorAll('.top').forEach(t=>{
+  const on=t.dataset.on;
+  t.innerHTML=`<div class="brand"><span class="logo"></span>Accountable</div><div class="tabs">`+
+   ['Dashboard','Organizations','Contacts','Deals','Pipeline'].map(k=>`<a class="${k===on?'on':''}">${k}</a>`).join('')+
+   `</div><div class="tr"><div class="search">Search</div><div class="btn">+ New deal</div><div class="me">JS</div></div>`;
+});
+
+const money=n=>'$'+n.toLocaleString('en-US')+' USD';
+const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const won=[42,38,55,61,48,72,66,80,74,91,88,34];
+const wonCount=[3,3,4,5,4,6,5,6,5,7,6,2];
+const stages=[
+  {k:'New',p:5,c:'#CDD8DB',t:'#073B4C'},{k:'Qualified',p:20,c:'#118AB2',t:'#fff'},{k:'Proposal',p:40,c:'#FFC145',t:'#073B4C'},
+  {k:'Negotiation',p:70,c:'#F78C6B',t:'#073B4C'},{k:'Won',p:100,c:'#06D6A0',t:'#073B4C'},{k:'Lost',p:0,c:'#83A0A9',t:'#fff'}];
+const open=[['New',33700],['Qualified',82300],['Proposal',122200],['Negotiation',154500]];
+const totalOpen=392700;
+function segs(a,b,short){
+  document.getElementById(a).innerHTML=open.map(([k,v])=>`<span style="flex:${v};background:${stages.find(s=>s.k===k).c}"></span>`).join('');
+  document.getElementById(b).innerHTML=open.map(([k,v])=>`<div style="flex:${Math.max(v,short?60000:70000)}">${k}<b>$${Math.round(v/1000)}K</b></div>`).join('');
+}
+segs('seg1','seglab1');segs('seg2','seglab2',1);
+
+function topRounded(x,y,w,h,r){r=Math.min(r,h,w/2);return `M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z`}
+(function(){
+  const el=document.getElementById('line2'), w=el.clientWidth, h=190, p={l:50,r:16,t:16,b:24}, max=100;
+  const iw=w-p.l-p.r, ih=h-p.t-p.b, x=i=>p.l+iw*(i+.5)/12, y=v=>p.t+ih*(1-v/max);
+  let s=`<svg width="${w}" height="${h}">`;
+  for(let v=0;v<=max;v+=50) s+=`<line class="grid" x1="${p.l}" x2="${w-p.r}" y1="${y(v)}" y2="${y(v)}"/><text x="${p.l-10}" y="${y(v)+4}" text-anchor="end">$${v}k</text>`;
+  months.forEach((m,i)=>s+=`<text x="${x(i)}" y="${h-4}" text-anchor="middle">${m}</text>`);
+  const pts=won.slice(0,11).map((v,i)=>`${x(i)},${y(v)}`);
+  s+=`<path d="M${pts.join('L')}" fill="none" stroke="#118AB2" stroke-width="2" stroke-linejoin="round"/>`;
+  s+=`<path d="M${pts[10]}L${x(11)},${y(won[11])}" stroke="#118AB2" stroke-width="2" stroke-dasharray="3 4" fill="none"/>`;
+  won.forEach((v,i)=>s+=`<circle cx="${x(i)}" cy="${y(v)}" r="${i===9?5:3.5}" fill="${i===11?'#fff':'#118AB2'}" stroke="${i===11?'#118AB2':'#fff'}" stroke-width="2"/>`);
+  s+=`<text x="${x(9)}" y="${y(91)-12}" text-anchor="middle" style="fill:#073B4C;font-weight:600">Best month · $91,000 USD</text>`;
+  s+=`<text x="${x(11)-10}" y="${y(34)+20}" text-anchor="end" style="fill:#073B4C">to date</text>`;
+  el.innerHTML=s+'</svg>';
+})();
+(function(){
+  const el=document.getElementById('bar2'), w=el.clientWidth, h=262, p={l:24,r:4,t:18,b:24}, max=8;
+  const iw=w-p.l-p.r, ih=h-p.t-p.b, bw=iw/12, y=v=>p.t+ih*(1-v/max);
+  let s=`<svg width="${w}" height="${h}">`;
+  for(let v=0;v<=max;v+=4) s+=`<line class="grid" x1="${p.l}" x2="${w-p.r}" y1="${y(v)}" y2="${y(v)}"/><text x="${p.l-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+  wonCount.forEach((v,i)=>{const bx=p.l+bw*i+bw*.18,bwd=bw*.64;
+    s+=`<path d="${topRounded(bx,y(v),bwd,y(0)-y(v),4)}" fill="#06D6A0" ${i===11?'fill-opacity=".4"':''}/>`+
+       `<text x="${bx+bwd/2}" y="${h-4}" text-anchor="middle">${months[i][0]}</text>`+
+       `<text x="${bx+bwd/2}" y="${y(v)-5}" text-anchor="middle" style="fill:#073B4C">${i===9||i===11?v:''}</text>`;});
+  el.innerHTML=s+'</svg>';
+})();
+(function(){
+  const f=[['New',2310],['Qualified',1720],['Proposal',1380],['Negotiation',1060],['Won',749]];
+  const el=document.getElementById('fun2'), w=el.clientWidth, h=270, top=24, base=220, cw=w/5;
+  let s=`<svg width="${w}" height="${h}">`;
+  f.forEach(([k,v],i)=>{const bh=(base-top)*v/2310, bx=i*cw+10, bwd=cw-20, c=stages.find(s=>s.k===k).c;
+    s+=`<path d="${topRounded(bx,base-bh,bwd,bh,4)}" fill="${c}"/>`;
+    s+=`<text x="${bx+bwd/2}" y="${base-bh-6}" text-anchor="middle" style="fill:#073B4C;font-weight:600">$${v>=1000?(v/1000).toFixed(2)+'M':v+'K'}</text>`;
+    s+=`<text x="${bx+bwd/2}" y="${base+18}" text-anchor="middle" style="font-family:'Instrument Sans';font-size:12px;fill:#073B4C">${k}</text>`;
+    if(i>0) s+=`<text x="${bx+bwd/2}" y="${base+34}" text-anchor="middle">${Math.round(v/f[i-1][1]*100)}% kept</text>`;
+  });
+  el.innerHTML=s+'</svg>';
+})();
+
+const fu=a=>a.map(f=>`<div class="fu"><span class="chk"></span><div><div>${f[0]}</div><div class="m">${f[1]}</div></div><span class="when ${f[3]||''}">${f[2]}</span></div>`).join('');
+document.getElementById('over2').innerHTML=fu([
+  ['Call Tom Becker about catalog scope','Kestrel Aviation Parts','7 days','over'],
+  ['Send revised proposal','Driftwood Hotels','5 days','over'],
+  ['Check in with Lena Ortiz','Juniper Health','2 days','over']]);
+document.getElementById('up2').innerHTML=fu([
+  ['Product demo','Bluepeak Outfitters','Fri'],
+  ['Contract review call','Meridian Freight','Sat'],
+  ['Follow up on pricing','Elmstead Clinics','Tue']]);
+document.getElementById('tl2').innerHTML=[
+  ['#F78C6B','Moved from Proposal to Negotiation','Fleet contract · Meridian Freight','2h'],
+  ['#118AB2','Call with Dana Okafor','Walked through phase 2 pricing','10:15'],
+  ['#FFC145','Email to Priya Raman','Sent license terms','Wed'],
+  ['#CDD8DB','Note on Site tracking','Needs CFO sign-off before January','Dec 8'],
+  ['#06D6A0','Moved from Negotiation to Won','Renewal · Carver & Lane Legal','Dec 7'],
+].map(e=>`<div class="ev" style="--c:${e[0]}"><span class="w">${e[3]}</span>${e[1]}<div class="m">${e[2]}</div></div>`).join('');
+
+const deals=[
+  ['New','POS rollout','Bluepeak Outfitters',18000,'Mar 12, 2027','Maya Singh'],
+  ['New','Warehouse pilot','Foxglove Foods',9500,'Feb 20, 2027','Owen Clarke'],
+  ['New','Loyalty add-on','Lumen Retail',6200,'Feb 3, 2027','Ava Moreno'],
+  ['Qualified','Annual license','Halcyon Software',42000,'Jan 30, 2027','Priya Raman'],
+  ['Qualified','Clinic onboarding','Juniper Health',24500,'Jan 15, 2027','Lena Ortiz'],
+  ['Qualified','Parts catalog','Kestrel Aviation Parts',15800,'Nov 28, 2026','Tom Becker',1],
+  ['Proposal','Site tracking','Granite Ridge Construction',64000,'Jan 22, 2027','Sam Whitfield'],
+  ['Proposal','Group booking','Driftwood Hotels',31200,'Dec 4, 2026','Nina Patel',1],
+  ['Proposal','Three-clinic setup','Elmstead Clinics',27000,'Jan 8, 2027','Grace Kim'],
+  ['Negotiation','Plant expansion','Ironbark Manufacturing',96000,'Dec 19, 2026','Dana Okafor'],
+  ['Negotiation','Fleet contract','Meridian Freight',58500,'Dec 23, 2026','Luis Romero'],
+  ['Won','Renewal','Carver & Lane Legal',22000,'Dec 7','Rachel Lane'],
+  ['Won','Starter plan','Foxglove Foods',12000,'Dec 2','Owen Clarke'],
+  ['Lost','Store refit','Lumen Retail',40000,'Dec 1','Ava Moreno'],
+];
+document.getElementById('board2').innerHTML=stages.map((s,si)=>{
+  const ds=deals.filter(d=>d[0]===s.k), tot=ds.reduce((a,d)=>a+d[3],0), closed=si>3;
+  let h=`<div class="col"><div class="colh"><span class="pill" style="background:${s.c};color:${s.t}">${s.k}<i>${ds.length}</i></span>`+
+   (closed?`<div class="figs"><div>Closed<b>${money(tot)}</b></div></div>`:`<div class="figs"><div>Value · USD<b>$${tot.toLocaleString()}</b></div><div>Expected · USD<b>$${Math.round(tot*s.p/100).toLocaleString()}</b></div></div>`)+`</div>`;
+  ds.forEach((d,i)=>{
+    if(closed){h+=`<div class="mini"><b style="font-weight:600">${d[1]}</b><div style="color:var(--ink2);font-size:12px">${d[2]}</div><div class="r"><b>${money(d[3])}</b><span>${d[4]}</span></div></div>`;return;}
+    if(s.k==='Negotiation'&&i===1) h+=`<div class="slot">Drop here</div>`;
+    h+=`<div class="card ${d[6]?'late':''}"><div class="top2"><div><div class="dn">${d[1]}</div><div class="on">${d[2]}</div></div><span class="prob">${s.p}%</span></div>`+
+       `<div class="vals"><span class="v">${money(d[3])}</span><span class="e">$${Math.round(d[3]*s.p/100).toLocaleString()} USD expected</span></div>`+
+       `<div class="ft"><span>${d[5]}</span><span class="d">${d[6]?'<span class="tag">Late</span> ':''}${d[4]}</span></div></div>`;
+  });
+  if(!closed) h+=`<div class="add">+ Add deal</div>`;
+  return h+`</div>`+(si===3?`<div class="sep"><span></span></div>`:'');
+}).join('');
+</script>
+</body>
+</html>
