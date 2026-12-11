@@ -84,9 +84,14 @@ First the formatting, lint and types:
 ```
 Add npm run check, which runs all of these and fails if any of them fails:
 - Prettier and ESLint for the frontend, with ESLint's recommended rules for TypeScript and React Hooks
+- A maximum cyclomatc complexity of 15 per function using ESLint's complexity rule and ruff's C901 rule
 - ruff format and ruff check for the backend
 - tsc for the frontend
 Add npm run format to fix the formatting. Fix what the checks find, without weakening any rule. Run npm run check and show me the output.
+
+Please use dynamic workflows to carry this out  efficiently , particularly to fix any existing problems across the repo.
+
+Please use dynamic workflows to carry this out 
 ```
 
 Then the secret scan and the tests:
