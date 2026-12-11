@@ -64,7 +64,7 @@ Nothing exists yet except the docs, so almost every file is new.
 
 Four phases. Each ends with its tests passing, `npm test` green, and `docs/STATUS.md` updated.
 
-### Phase 1: Backend, data and commands
+### Phase 1: Backend, data and commands (done)
 
 Build:
 
@@ -74,6 +74,13 @@ Build:
 - `seed.py` with the sample data from the spec, and create-and-seed on first start.
 
 Done when: all pytest tests pass, `npm run seed` refills the database, and `npm run dev` serves `/api/dashboard` with sample data (vite can show a blank page for now).
+
+Notes for Phase 2:
+
+- There is no frontend yet, so `npm run dev` starts only the API and `npm test` runs only pytest. Phase 2 adds vite to `dev`, and Vitest and Playwright to `test`.
+- `GET /api/health` exists, for Playwright's `webServer` to wait on.
+- A follow-up is upcoming from today up to 7 days ahead (today + 7 included). `status.ts` must match `UPCOMING_DAYS` in `stages.py`.
+- Editing a deal's stage in the form keeps a probability or close date typed in the same edit; otherwise it takes the new stage's.
 
 ### Phase 2: App shell, tables, record pages and activities
 

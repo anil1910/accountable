@@ -1,0 +1,17 @@
+{
+  "name": "accountable",
+  "private": true,
+  "workspaces": [
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "concurrently --names api --prefix-colors cyan \"npm:dev:api\"",
+    "dev:api": "uv run uvicorn app.main:create_app --factory --app-dir backend --reload --reload-dir backend --port 8000",
+    "seed": "uv run --directory backend python -m app.seed",
+    "test": "npm run test:py",
+    "test:py": "uv run pytest"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}
