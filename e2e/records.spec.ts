@@ -119,3 +119,10 @@ test("a record that does not exist says so", async ({ page }) => {
   await page.getByRole("link", { name: "Back to deals" }).click();
   await expect(page.getByRole("table", { name: "Deals" })).toBeVisible();
 });
+
+test("an address with no record id shows Not found", async ({ page }) => {
+  for (const path of ["/deals/abc", "/contacts/0", "/organizations/1.5"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Not found");
+  }
+});

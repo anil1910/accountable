@@ -81,6 +81,9 @@ def test_move_out_of_won_reopens_the_deal(client, make):
     reopened = move(client, deal, "Proposal", 0)
     assert reopened["stage"] == "Proposal"
     assert reopened["probability"] == 40
+    # The close date was the day it was won, so reopening clears it rather
+    # than showing the deal as late.
+    assert reopened["close_date"] is None
     assert stage_changes(client, deal) == [
         "Moved from Won to Proposal",
         "Moved from Negotiation to Won",

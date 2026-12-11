@@ -29,22 +29,34 @@ export type RecordKind = "organizations" | "contacts" | "deals";
 export const useOrganizations = () =>
   useQuery({ queryKey: ["organizations"], queryFn: () => api.get<Organization[]>("/organizations") });
 
-export const useOrganization = (id: number) =>
+// A record's own query waits while its id is null (an address with no
+// record id); the page shows "Not found" instead.
+
+export const useOrganization = (id: number | null) =>
   useQuery({
     queryKey: ["organizations", id],
     queryFn: () => api.get<OrganizationDetail>(`/organizations/${id}`),
+    enabled: id !== null,
   });
 
 export const useContacts = () =>
   useQuery({ queryKey: ["contacts"], queryFn: () => api.get<Contact[]>("/contacts") });
 
-export const useContact = (id: number) =>
-  useQuery({ queryKey: ["contacts", id], queryFn: () => api.get<ContactDetail>(`/contacts/${id}`) });
+export const useContact = (id: number | null) =>
+  useQuery({
+    queryKey: ["contacts", id],
+    queryFn: () => api.get<ContactDetail>(`/contacts/${id}`),
+    enabled: id !== null,
+  });
 
 export const useDeals = () => useQuery({ queryKey: ["deals"], queryFn: () => api.get<Deal[]>("/deals") });
 
-export const useDeal = (id: number) =>
-  useQuery({ queryKey: ["deals", id], queryFn: () => api.get<DealDetail>(`/deals/${id}`) });
+export const useDeal = (id: number | null) =>
+  useQuery({
+    queryKey: ["deals", id],
+    queryFn: () => api.get<DealDetail>(`/deals/${id}`),
+    enabled: id !== null,
+  });
 
 export const useDashboard = () =>
   useQuery({ queryKey: ["dashboard"], queryFn: () => api.get<Dashboard>("/dashboard") });

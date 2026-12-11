@@ -26,9 +26,9 @@ If you change backend code, stop the app and start it again. Frontend changes sh
 
 `npm test` runs every test and fails if any test fails:
 
-1. 62 backend tests (pytest)
-2. the frontend type check, then 73 frontend unit tests (Vitest)
-3. 24 end-to-end tests in Google Chrome (Playwright). They start their own copy of the app on ports 8001 and 5174, on their own database, so they work while `npm run dev` is running and never touch your data. A test fails if the browser console shows any error or warning, or if the app asks for anything from the internet.
+1. 66 backend tests (pytest)
+2. the frontend type check, then 75 frontend unit tests (Vitest)
+3. 28 end-to-end tests in Google Chrome (Playwright). They start their own copy of the app on ports 8001 and 5174, on their own database, so they work while `npm run dev` is running and never touch your data. A test fails if the browser console shows any error or warning, or if the app asks for anything from the internet.
 
 ## What's in it
 
@@ -44,6 +44,21 @@ If you change backend code, stop the app and start it again. Frontend changes sh
 - It runs on your computer only, for one person: there is no sign-in yet. Supabase sign-in and hosting on Render come later (see `docs/TECH_STACK.md`).
 - It is built for a desktop browser, in light mode.
 - The brand's stage colors are hard to tell apart for some color-blind readers (Coral and Marigold, and Sea Mist reads as grey). So stages always carry their name too, and every chart has a Table view.
+
+## Review of the `mvp` branch (Dec 11, 2026)
+
+The branch was reviewed against `main` for bugs, security, and a match to `docs/spec.md` and `docs/plan.md`. No security issues were found. These issues were found, and all of them are now fixed:
+
+- **Important: clearing a Won deal's close date dropped its revenue from the dashboard.** An edit could save a Won or Lost deal with no close date, and the dashboard only counts won deals that have one. Now a Won or Lost deal always keeps a close date: a blank one keeps the date it had, or takes today's. When you edit a Won or Lost deal, the form asks for a close date. A new Won or Lost deal can leave it blank to take today's.
+- **Nit: a reopened deal showed as Late at once.** Moving a deal out of Won or Lost kept the date it closed on, which is usually in the past. Now reopening clears the close date, on the pipeline and in the form, unless the same edit types a new one.
+- **Nit: a blank probability in the edit form kept the old figure.** The field's placeholder showed the stage's probability, but saving kept the deal's old one. Now a blank probability saves the stage's probability, as the placeholder says.
+- **Nit: two code paths for a stage change.** The plan asks for one `change_stage()` used by both the edit form and the pipeline. Both now go through `change_stage()` in `backend/app/deals_logic.py`.
+- **Nit: a bad id in a record's address showed an error.** An address such as `/deals/abc` asked the API anyway, got an error back and retried twice. Now it shows "Not found" straight away.
+
+A second review of the branch with those fixes found no Important issues and two nits, both now fixed:
+
+- **Nit: this file said the form always asks for a close date on Won and Lost deals.** It only does when editing one; the wording above is corrected.
+- **Nit: a probability typed while changing stage was lost if it equalled the old one.** The backend guessed whether the probability had been typed by comparing it with the old one, so changing a 55% Proposal deal to Negotiation and typing 55 saved 70%. The close date was guessed the same way. Now the edit form's probability and close date are saved as sent, since the form already shows the new stage's figures unless you type your own. A blank probability still takes the stage's, Won and Lost still take 100% and 0%, and the pipeline still sets them by itself.
 
 ## How it was built
 

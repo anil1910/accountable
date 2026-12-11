@@ -1,5 +1,6 @@
 import {
   columnTexts,
+  create,
   dialog,
   dollars,
   expect,
@@ -224,4 +225,64 @@ test("changing a deal's stage in the form takes the new stage's probability", as
   await page.reload();
   await expect(deal).toContainText("Won");
   await expect(deal).toContainText("100%");
+});
+
+test("a won deal keeps a close date, and reopening it clears the date it was won", async ({ page, request }) => {
+  const won = await create(request, "deals", {
+    name: "Reopen test deal",
+    value: 12000,
+    stage: "Won",
+    close_date: isoDay(-40),
+  });
+  await page.goto(`/deals/${won.id}`);
+  await page.getByRole("button", { name: "Edit" }).click();
+  const edit = dialog(page, "Edit deal");
+
+  // A Won deal can't be saved without a close date.
+  await edit.getByLabel("Close date").fill("");
+  await edit.getByRole("button", { name: "Save" }).click();
+  await expect(edit).toBeVisible();
+  expect(await edit.getByLabel("Close date").evaluate((el) => (el as HTMLInputElement).validity.valueMissing)).toBe(
+    true,
+  );
+
+  // Reopening shows, then saves, no close date: the deal isn't late.
+  await edit.getByLabel("Stage").selectOption("Proposal");
+  await expect(edit.getByLabel("Close date")).toHaveValue("");
+  await expect(edit.getByLabel("Probability (%)")).toHaveValue("40");
+  await edit.getByRole("button", { name: "Save" }).click();
+  await expect(edit).toBeHidden();
+  await page.reload();
+  await expect(page.getByTestId("deal-probability")).toHaveText("40%");
+  await expect(page.getByText("Not set")).toBeVisible();
+  await expect(page.getByText("Late", { exact: true })).toHaveCount(0);
+});
+
+test("a blank probability in the edit form saves the stage's probability", async ({ page, request }) => {
+  const deal = await create(request, "deals", { name: "Blank probability deal", value: 8000, stage: "Proposal", probability: 55 });
+  await page.goto(`/deals/${deal.id}`);
+  await expect(page.getByTestId("deal-probability")).toHaveText("55%");
+  await page.getByRole("button", { name: "Edit" }).click();
+  const edit = dialog(page, "Edit deal");
+  await edit.getByLabel("Probability (%)").fill("");
+  await expect(edit.getByLabel("Probability (%)")).toHaveAttribute("placeholder", "40");
+  await edit.getByRole("button", { name: "Save" }).click();
+  await expect(edit).toBeHidden();
+  await page.reload();
+  await expect(page.getByTestId("deal-probability")).toHaveText("40%");
+});
+
+test("a probability typed while changing stage is kept, even if it is the old one", async ({ page, request }) => {
+  const deal = await create(request, "deals", { name: "Typed probability deal", value: 9000, stage: "Proposal", probability: 55 });
+  await page.goto(`/deals/${deal.id}`);
+  await page.getByRole("button", { name: "Edit" }).click();
+  const edit = dialog(page, "Edit deal");
+  await edit.getByLabel("Stage").selectOption("Negotiation");
+  await expect(edit.getByLabel("Probability (%)")).toHaveValue("70");
+  await edit.getByLabel("Probability (%)").fill("55");
+  await edit.getByRole("button", { name: "Save" }).click();
+  await expect(edit).toBeHidden();
+  await page.reload();
+  await expect(page.getByTestId("deal-probability")).toHaveText("55%");
+  await expect(page.locator(".stage-tag", { hasText: "Negotiation" })).toBeVisible();
 });

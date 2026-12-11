@@ -5,12 +5,12 @@ from sqlalchemy import Engine, delete, func, insert, select, update
 
 from ..db import activities, contacts, deals, organizations, stage_changes
 from ..deals_logic import (
+    change_stage,
+    closed_date,
     column_ids,
     end_of_column,
-    log_stage_change,
     move_deal,
     renumber,
-    stage_change_values,
 )
 from ..schemas import DealIn, MoveIn
 from ..stages import CLOSED_STAGES, PROBABILITY
@@ -94,28 +94,32 @@ def update_deal(deal_id: int, body: DealIn, engine: Engine = Depends(get_engine)
     with engine.begin() as conn:
         old = get_or_404(conn, deals, deal_id, "Deal")
         _check_links(conn, body)
-        values = body.model_dump()
 
         if body.stage != old.stage:
-            # The new stage's probability, unless this same edit also changed
-            # the probability by hand. Closed stages always take their own.
-            stage_values = stage_change_values(body.stage, now.date())
-            hand_set = body.probability is not None and body.probability != old.probability
-            if body.stage in CLOSED_STAGES or not hand_set:
-                values["probability"] = stage_values["probability"]
-            # Moving into Won or Lost sets today's close date, unless this edit set one.
-            if "close_date" in stage_values and body.close_date == old.close_date:
-                values["close_date"] = stage_values["close_date"]
-            values["position"] = end_of_column(conn, body.stage)
-            log_stage_change(conn, deal_id, old.stage, body.stage, now)
-        elif body.stage in CLOSED_STAGES:
+            values = body.model_dump(exclude={"stage", "probability", "close_date"})
+            conn.execute(update(deals).where(deals.c.id == deal_id).values(**values))
+            # The form sends what it shows: the new stage's probability and
+            # close date, or the ones typed in this edit. They are saved as
+            # sent, so a typed value is kept even when it equals the old one.
+            # A blank probability takes the stage's; Won and Lost always take
+            # their own, and a blank close date there takes today's.
+            change_stage(
+                conn,
+                old,
+                body.stage,
+                now,
+                probability=body.probability,
+                close_date=body.close_date,
+            )
+            return _get_deal(conn, deal_id)
+
+        values = body.model_dump()
+        if body.stage in CLOSED_STAGES:
             values["probability"] = PROBABILITY[body.stage]
+            values["close_date"] = closed_date(body.close_date, old.close_date, now.date())
         elif body.probability is None:
             values["probability"] = old.probability
-
         conn.execute(update(deals).where(deals.c.id == deal_id).values(**values))
-        if body.stage != old.stage:
-            renumber(conn, column_ids(conn, old.stage))
         return _get_deal(conn, deal_id)
 
 

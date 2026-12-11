@@ -7,11 +7,12 @@ import { ContactForm } from "../components/ContactForm";
 import { DealForm } from "../components/DealForm";
 import { DealList } from "../components/LinkedLists";
 import { QueryState } from "../components/States";
+import { NOT_FOUND, recordId } from "../lib/recordId";
 import { StatusTag } from "../components/Tags";
 import { Timeline } from "../components/Timeline";
 
 export function ContactPage() {
-  const id = Number(useParams().id);
+  const id = recordId(useParams().id);
   const navigate = useNavigate();
   const contact = useContact(id);
   const [editing, setEditing] = useState(false);
@@ -19,7 +20,7 @@ export function ContactPage() {
   const [logging, setLogging] = useState(false);
   const [addingDeal, setAddingDeal] = useState(false);
 
-  if (!contact.data) return <QueryState error={contact.error} backTo="/contacts" backLabel="contacts" />;
+  if (!contact.data) return <QueryState error={id === null ? NOT_FOUND : contact.error} backTo="/contacts" backLabel="contacts" />;
   const c = contact.data;
   const role = [c.job_title, c.organization?.name].filter(Boolean).join(" at ");
 

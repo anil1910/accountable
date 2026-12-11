@@ -62,7 +62,10 @@ def test_hand_set_probability_is_kept_on_other_edits(client, make):
 
 def test_changing_stage_in_the_form_logs_it_and_resets_probability(client, make):
     deal = make.deal(stage="Proposal", probability=55)
-    moved = ok(client.put(f"/api/deals/{deal['id']}", json=deal_body(deal, stage="Negotiation")))
+    # The form sends the new stage's probability, or a blank one.
+    moved = ok(
+        client.put(f"/api/deals/{deal['id']}", json=deal_body(deal, stage="Negotiation", probability=None))
+    )
     assert moved["stage"] == "Negotiation"
     assert moved["probability"] == 70
 
@@ -82,7 +85,11 @@ def test_changing_stage_and_probability_together_keeps_the_typed_probability(cli
 
 def test_won_in_the_form_sets_100_and_today_unless_a_date_is_given(client, make):
     deal = make.deal(stage="Negotiation", close_date="2026-01-31")
-    won = ok(client.put(f"/api/deals/{deal['id']}", json=deal_body(deal, stage="Won", probability=40)))
+    won = ok(
+        client.put(
+            f"/api/deals/{deal['id']}", json=deal_body(deal, stage="Won", probability=40, close_date=None)
+        )
+    )
     assert won["probability"] == 100
     assert won["close_date"] == date.today().isoformat()
 
@@ -133,3 +140,57 @@ def test_delete_removes_activities_and_stage_changes(client, make):
     assert client.get(f"/api/deals/{deal['id']}").status_code == 404
     dashboard = ok(client.get("/api/dashboard"))
     assert dashboard["recent_activity"] == []
+
+
+def test_a_closed_deal_always_keeps_a_close_date(client, make):
+    won = make.deal(stage="Won", close_date="2026-06-01")
+    # Clearing the date in an edit keeps the one it had, so its revenue still counts.
+    kept = ok(client.put(f"/api/deals/{won['id']}", json=deal_body(won, close_date=None)))
+    assert kept["close_date"] == "2026-06-01"
+    june = [m for m in ok(client.get("/api/dashboard"))["monthly"] if m["month"] == "2026-06"]
+    assert all(m["revenue_won"] == 10000 for m in june)
+
+    # Moving into Won with the date cleared in the same edit takes today's.
+    open_deal = make.deal(stage="Negotiation", close_date="2026-01-31")
+    lost = ok(
+        client.put(f"/api/deals/{open_deal['id']}", json=deal_body(open_deal, stage="Lost", close_date=None))
+    )
+    assert lost["close_date"] == date.today().isoformat()
+
+
+def test_reopening_in_the_form_clears_the_close_date_unless_one_is_typed(client, make):
+    won = make.deal(stage="Won", close_date="2026-06-01")
+    # The form shows, and sends, a blank close date when a deal reopens.
+    reopened = ok(
+        client.put(f"/api/deals/{won['id']}", json=deal_body(won, stage="Proposal", probability=None, close_date=None))
+    )
+    assert reopened["close_date"] is None
+    assert reopened["probability"] == 40
+
+    lost = make.deal(stage="Lost", close_date="2026-06-01")
+    reopened = ok(
+        client.put(
+            f"/api/deals/{lost['id']}", json=deal_body(lost, stage="Qualified", probability=None, close_date="2027-02-01")
+        )
+    )
+    assert reopened["close_date"] == "2027-02-01"
+
+
+def test_a_blank_probability_with_a_new_stage_takes_the_stage_probability(client, make):
+    deal = make.deal(stage="Proposal", probability=55)
+    moved = ok(
+        client.put(f"/api/deals/{deal['id']}", json=deal_body(deal, stage="Negotiation", probability=None))
+    )
+    assert moved["probability"] == 70
+
+
+def test_values_typed_with_a_stage_change_are_kept_even_when_unchanged(client, make):
+    deal = make.deal(stage="Proposal", probability=55, close_date="2027-03-01")
+    moved = ok(client.put(f"/api/deals/{deal['id']}", json=deal_body(deal, stage="Negotiation")))
+    assert moved["probability"] == 55
+    assert moved["close_date"] == "2027-03-01"
+
+    won = make.deal(stage="Negotiation", close_date="2026-11-20")
+    closed = ok(client.put(f"/api/deals/{won['id']}", json=deal_body(won, stage="Won")))
+    assert closed["close_date"] == "2026-11-20"
+    assert closed["probability"] == 100

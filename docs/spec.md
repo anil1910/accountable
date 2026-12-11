@@ -32,7 +32,7 @@ All concerns below were reviewed and accepted.
 
 - When a deal changes stage, it takes the new stage's probability. A probability set by hand stays until the next stage change.
 - Won and Lost deals are closed. Their probability is fixed at 100% or 0%. Moving one into Won or Lost sets its close date to today, and the date can still be edited.
-- Dragging a deal out of Won or Lost reopens it with that stage's probability.
+- Dragging a deal out of Won or Lost reopens it with that stage's probability, and clears its close date (the day it closed). A Won or Lost deal always has a close date.
 - A deal is **late** when it is open and its close date is before today.
 - A follow-up is **overdue** when it is not done and its date is before today. It is **upcoming** when it falls within the next 7 days.
 

@@ -5,20 +5,21 @@ import { ActivityForm } from "../components/ActivityForm";
 import { ConfirmDelete } from "../components/ConfirmDelete";
 import { DealForm } from "../components/DealForm";
 import { QueryState } from "../components/States";
+import { NOT_FOUND, recordId } from "../lib/recordId";
 import { LateTag, StageTag } from "../components/Tags";
 import { Timeline } from "../components/Timeline";
 import { amount, expected, longDate, percent } from "../lib/format";
 import { isLate } from "../lib/status";
 
 export function DealPage() {
-  const id = Number(useParams().id);
+  const id = recordId(useParams().id);
   const navigate = useNavigate();
   const deal = useDeal(id);
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [logging, setLogging] = useState(false);
 
-  if (!deal.data) return <QueryState error={deal.error} backTo="/deals" backLabel="deals" />;
+  if (!deal.data) return <QueryState error={id === null ? NOT_FOUND : deal.error} backTo="/deals" backLabel="deals" />;
   const d = deal.data;
   const late = isLate(d);
 

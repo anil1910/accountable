@@ -100,6 +100,8 @@ describe("applyMove", () => {
     const d = deal("Won", 0);
     const reopened = applyMove([d], d.id, "Proposal", 0, TODAY)[0];
     expect([reopened.stage, reopened.probability]).toEqual(["Proposal", 40]);
+    // Its close date was the day it was won, so reopening clears it.
+    expect(reopened.close_date).toBeNull();
   });
 
   test("into an empty column, with a position past the end clamped", () => {

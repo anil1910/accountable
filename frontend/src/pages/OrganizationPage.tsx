@@ -7,10 +7,11 @@ import { DealForm } from "../components/DealForm";
 import { ContactList, DealList } from "../components/LinkedLists";
 import { OrganizationForm } from "../components/OrganizationForm";
 import { QueryState } from "../components/States";
+import { NOT_FOUND, recordId } from "../lib/recordId";
 import { plural } from "../lib/format";
 
 export function OrganizationPage() {
-  const id = Number(useParams().id);
+  const id = recordId(useParams().id);
   const navigate = useNavigate();
   const org = useOrganization(id);
   const [editing, setEditing] = useState(false);
@@ -18,7 +19,7 @@ export function OrganizationPage() {
   const [addingContact, setAddingContact] = useState(false);
   const [addingDeal, setAddingDeal] = useState(false);
 
-  if (!org.data) return <QueryState error={org.error} backTo="/organizations" backLabel="organizations" />;
+  if (!org.data) return <QueryState error={id === null ? NOT_FOUND : org.error} backTo="/organizations" backLabel="organizations" />;
   const o = org.data;
   const website = o.website ? (/^https?:\/\//.test(o.website) ? o.website : `https://${o.website}`) : null;
 

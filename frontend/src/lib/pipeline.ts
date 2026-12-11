@@ -39,7 +39,8 @@ export function openByStage(deals: Deal[]): StageFigures[] {
  * The deals after moving one to `position` in the `toStage` column, as the
  * backend's move_deal does it: the position is clamped to the column, both
  * columns are renumbered 0..n, and a new stage brings its probability, plus
- * today's close date for Won and Lost.
+ * today's close date for Won and Lost. Reopening a Won or Lost deal clears
+ * its close date, which was the day it closed.
  */
 export function applyMove(
   deals: Deal[],
@@ -57,7 +58,11 @@ export function applyMove(
         ...moving,
         stage: toStage,
         probability: PROBABILITY[toStage],
-        close_date: CLOSED_STAGES.includes(toStage) ? today : moving.close_date,
+        close_date: CLOSED_STAGES.includes(toStage)
+          ? today
+          : CLOSED_STAGES.includes(fromStage)
+            ? null
+            : moving.close_date,
       }
     : moving;
 

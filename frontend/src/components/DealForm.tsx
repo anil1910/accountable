@@ -10,6 +10,19 @@ export interface DealDefaults {
   contactId?: number | null;
 }
 
+/**
+ * The close date the form shows after a stage change, matching what saving
+ * does: Won or Lost bring today's date, and reopening a Won or Lost deal
+ * clears the date it closed on. Going back to the deal's own stage restores
+ * its own date.
+ */
+function closeDateFor(next: Stage, deal: Deal | undefined, backToOwn: boolean): string {
+  if (backToOwn) return deal?.close_date ?? "";
+  if (CLOSED_STAGES.includes(next)) return todayIso();
+  if (deal && CLOSED_STAGES.includes(deal.stage)) return "";
+  return deal?.close_date ?? "";
+}
+
 /** Add a deal, or edit one when `deal` is given. */
 export function DealForm({
   deal,
@@ -51,8 +64,7 @@ export function DealForm({
       else setProbability("");
     }
     if (!closeDateTouched) {
-      if (CLOSED_STAGES.includes(next) && !backToOwn) setCloseDate(todayIso());
-      else setCloseDate(deal?.close_date ?? "");
+      setCloseDate(closeDateFor(next, deal, backToOwn));
     }
   };
 
@@ -69,7 +81,8 @@ export function DealForm({
         name: name.trim(),
         value: Number(value),
         stage,
-        probability: closed || probability === "" ? null : Number(probability),
+        // Blank means the stage's probability, as the placeholder shows.
+        probability: closed ? null : probability === "" ? PROBABILITY[stage] : Number(probability),
         close_date: closeDate || null,
         organization_id: orgId ? Number(orgId) : null,
         contact_id: contactId ? Number(contactId) : null,
@@ -129,6 +142,9 @@ export function DealForm({
         <Field label="Close date">
           <input
             type="date"
+            // A Won or Lost deal always has a close date. A new one can leave
+            // it blank to take today's.
+            required={closed && deal !== undefined}
             value={closeDate}
             onChange={(e) => {
               setCloseDate(e.target.value);
