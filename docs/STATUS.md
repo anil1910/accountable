@@ -1,4 +1,4 @@
-The MVP is done: all four phases of `docs/plan.md` are built, tested and checked by hand in Chrome.
+The MVP is done: all four phases of `docs/changes/mvp/plan.md` are built, tested and checked by hand in Chrome.
 
 ## Before you start
 
@@ -47,7 +47,7 @@ If you change backend code, stop the app and start it again. Frontend changes sh
 
 ## Review of the `mvp` branch (Dec 11, 2026)
 
-The branch was reviewed against `main` for bugs, security, and a match to `docs/spec.md` and `docs/plan.md`. No security issues were found. These issues were found, and all of them are now fixed:
+The branch was reviewed against `main` for bugs, security, and a match to `docs/spec.md` and `docs/changes/mvp/plan.md`. No security issues were found. These issues were found, and all of them are now fixed:
 
 - **Important: clearing a Won deal's close date dropped its revenue from the dashboard.** An edit could save a Won or Lost deal with no close date, and the dashboard only counts won deals that have one. Now a Won or Lost deal always keeps a close date: a blank one keeps the date it had, or takes today's. When you edit a Won or Lost deal, the form asks for a close date. A new Won or Lost deal can leave it blank to take today's.
 - **Nit: a reopened deal showed as Late at once.** Moving a deal out of Won or Lost kept the date it closed on, which is usually in the past. Now reopening clears the close date, on the pipeline and in the form, unless the same edit types a new one.
@@ -60,9 +60,13 @@ A second review of the branch with those fixes found no Important issues and two
 - **Nit: this file said the form always asks for a close date on Won and Lost deals.** It only does when editing one; the wording above is corrected.
 - **Nit: a probability typed while changing stage was lost if it equalled the old one.** The backend guessed whether the probability had been typed by comparing it with the old one, so changing a 55% Proposal deal to Negotiation and typing 55 saved 70%. The close date was guessed the same way. Now the edit form's probability and close date are saved as sent, since the form already shows the new stage's figures unless you type your own. A blank probability still takes the stage's, Won and Lost still take 100% and 0%, and the pipeline still sets them by itself.
 
+## Docs layout (Dec 11, 2026)
+
+`docs/spec.md` now describes the whole product as it stands and is the first thing to read. Each change keeps its `intent.md` and `plan.md` in `docs/changes/<branch name>/`; the MVP's are in `docs/changes/mvp/`. No code changed.
+
 ## How it was built
 
-- Planning: `docs/intent.md`, `docs/spec.md`, `docs/plan.md`. Design: mockup B (`docs/mockups/mockup-b-topbar.html`).
+- Planning: `docs/changes/mvp/intent.md`, `docs/spec.md`, `docs/changes/mvp/plan.md`. Design: mockup B (`docs/mockups/mockup-b-topbar.html`).
 - Phase 1: the FastAPI backend in `backend/app/` and the sample data.
 - Phase 2: the React frontend in `frontend/`: top bar, tables, record pages, activities.
 - Phase 3: the pipeline board (dnd-kit) and the dashboard charts (Recharts).

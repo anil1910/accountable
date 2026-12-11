@@ -1,6 +1,6 @@
 # Plan: the Accountable MVP
 
-This plan builds what `docs/spec.md` describes, for the intent in `docs/intent.md`. It uses the stack in `docs/TECH_STACK.md` and builds to mockup B.
+This plan builds what `docs/spec.md` describes, for the intent in `docs/changes/mvp/intent.md`. It uses the stack in `docs/TECH_STACK.md` and builds to mockup B.
 
 ## Files that change
 
