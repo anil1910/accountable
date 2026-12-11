@@ -75,6 +75,12 @@ def test_stage_history_is_realistic(seeded):
     assert all(d.id in history for d in closed)
 
 
+def test_stage_changes_and_activities_happen_in_working_hours(seeded):
+    moments = [c.changed_at for c in rows(seeded, stage_changes)]
+    moments += [a.occurred_at for a in rows(seeded, activities)]
+    assert all(8 <= m.hour <= 17 for m in moments), sorted({m.hour for m in moments})
+
+
 def test_positions_have_no_gaps(seeded):
     all_deals = rows(seeded, deals)
     for stage in STAGES:

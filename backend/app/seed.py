@@ -140,7 +140,22 @@ def _spread(start: datetime, end: datetime, count: int) -> list[datetime]:
     if count == 0:
         return []
     step = (end - start) / count
-    return [start + step * (i + 1) for i in range(count)]
+    moments = []
+    for i in range(count):
+        moment = _in_working_hours(start + step * (i + 1))
+        # Mapping into working hours keeps the order within a day; these keep
+        # it across the start, the end and the moment before.
+        moment = max(moment, start, moments[-1] if moments else start)
+        moments.append(min(moment, end))
+    return moments
+
+
+def _in_working_hours(moment: datetime) -> datetime:
+    """The same day, with the time of day squeezed into 8:00 to 17:55, in order."""
+    minutes = moment.hour * 60 + moment.minute
+    squeezed = 8 * 60 + minutes * (10 * 60) // (24 * 60)
+    squeezed -= squeezed % 5
+    return moment.replace(hour=squeezed // 60, minute=squeezed % 60, second=0, microsecond=0)
 
 
 def build(today: date, now: datetime, rng: random.Random) -> dict[str, list[dict]]:

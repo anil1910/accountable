@@ -10,3 +10,13 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 - `docs/STATUS.md`: what's done so far
 
 Update `docs/STATUS.md` when you finish a piece of work
+
+## Testing
+
+Run `npm test` before calling any work done, and fix failures until it passes. It runs every test in order and stops with a failure if any test fails:
+
+1. `npm run test:py`: backend unit tests (pytest, `backend/tests/`)
+2. `npm run test:unit`: the frontend type check (`tsc`), then frontend unit tests (Vitest, `frontend/src/**/*.test.ts`)
+3. `npm run test:e2e`: end-to-end tests (Playwright in Google Chrome, `e2e/`). They start their own API and frontend on ports 8001 and 5174 with their own database, so they run beside `npm run dev` and never touch your data. A test fails if the browser console logs an error or a warning.
+
+New work comes with its tests in the matching suite.

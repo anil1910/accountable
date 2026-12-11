@@ -5,9 +5,9 @@ from datetime import date, timedelta
 
 from sqlalchemy import Connection, select
 
-from .db import activities, contacts, deals, stage_changes
+from .db import activities, deals, stage_changes
 from .stages import FUNNEL_STAGES, OPEN_STAGES, STAGES, UPCOMING_DAYS, is_open
-from .timeline import recent_activity
+from .timeline import activity_entry, activity_query, recent_activity
 
 
 def _money(amount: float) -> float:
@@ -100,32 +100,14 @@ def compute(conn: Connection, today: date) -> dict:
     # Follow-ups that are not done: overdue before today, upcoming up to UPCOMING_DAYS ahead.
     horizon = today + timedelta(days=UPCOMING_DAYS)
     follow_up_rows = conn.execute(
-        select(
-            activities,
-            contacts.c.name.label("contact_name"),
-            deals.c.name.label("deal_name"),
-        )
-        .select_from(activities)
-        .outerjoin(contacts, activities.c.contact_id == contacts.c.id)
-        .outerjoin(deals, activities.c.deal_id == deals.c.id)
+        activity_query()
         .where(activities.c.follow_up_date.is_not(None), activities.c.done.is_(False))
         .where(activities.c.follow_up_date <= horizon)
         .order_by(activities.c.follow_up_date, activities.c.id)
     )
     overdue, upcoming = [], []
     for row in follow_up_rows:
-        item = {
-            "id": row.id,
-            "type": row.type,
-            "description": row.description,
-            "occurred_at": row.occurred_at,
-            "follow_up_date": row.follow_up_date,
-            "done": row.done,
-            "contact_id": row.contact_id,
-            "contact_name": row.contact_name,
-            "deal_id": row.deal_id,
-            "deal_name": row.deal_name,
-        }
+        item = activity_entry(row)
         (overdue if row.follow_up_date < today else upcoming).append(item)
 
     return {

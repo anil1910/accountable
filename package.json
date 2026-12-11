@@ -5,13 +5,17 @@
     "frontend"
   ],
   "scripts": {
-    "dev": "concurrently --names api --prefix-colors cyan \"npm:dev:api\"",
-    "dev:api": "uv run uvicorn app.main:create_app --factory --app-dir backend --reload --reload-dir backend --port 8000",
+    "dev": "concurrently --names api,web --prefix-colors cyan,magenta \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "uv run uvicorn app.main:create_app --factory --app-dir backend --port 8000",
+    "dev:web": "npm run dev --workspace frontend",
     "seed": "uv run --directory backend python -m app.seed",
-    "test": "npm run test:py",
-    "test:py": "uv run pytest"
+    "test": "npm run test:py && npm run test:unit && npm run test:e2e",
+    "test:py": "uv run pytest",
+    "test:unit": "npm run test --workspace frontend",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "concurrently": "^10.1.0"
   }
 }

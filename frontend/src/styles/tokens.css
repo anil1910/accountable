@@ -1,0 +1,52 @@
+/* Brand tokens, from docs/BRAND.md and mockup B. */
+:root {
+  /* Brand colors */
+  --sea-green: #06d6a0;
+  --marigold: #ffc145;
+  --coral: #f78c6b;
+  --cerulean: #118ab2;
+  --raspberry: #ef476f;
+  --midnight: #073b4c;
+  --sea-mist: #cdd8db;
+
+  /* Darker shades for small text: Sea Green and Marigold are too bright. */
+  --sea-green-ink: #037a5b;
+  --marigold-ink: #8a5a00;
+  --raspberry-ink: #c2224b;
+  --cerulean-ink: #0c6a8a;
+
+  /* Surfaces and ink */
+  --page: #f0f4f5;
+  --panel: #ffffff;
+  --ink: var(--midnight);
+  --ink-2: rgba(7, 59, 76, 0.68);
+  --ink-3: rgba(7, 59, 76, 0.46);
+  --line: #eef2f3;
+  --grid: #e9eef0;
+  --shadow: 0 1px 2px rgba(7, 59, 76, 0.05), 0 6px 20px rgba(7, 59, 76, 0.06);
+  --shadow-card: 0 1px 2px rgba(7, 59, 76, 0.06);
+
+  /* Stage colors: fill and the text that sits on it */
+  --stage-new: var(--sea-mist);
+  --stage-new-text: var(--midnight);
+  --stage-qualified: var(--cerulean);
+  --stage-qualified-text: #ffffff;
+  --stage-proposal: var(--marigold);
+  --stage-proposal-text: var(--midnight);
+  --stage-negotiation: var(--coral);
+  --stage-negotiation-text: var(--midnight);
+  --stage-won: var(--sea-green);
+  --stage-won-text: var(--midnight);
+  --stage-lost: #83a0a9; /* Midnight at 40% on white */
+  --stage-lost-text: #ffffff;
+
+  /* Shapes */
+  --radius-panel: 18px;
+  --radius-card: 12px;
+  --radius-pill: 999px;
+
+  /* Type */
+  --sans: "Instrument Sans", system-ui, sans-serif;
+  --serif: "Instrument Serif", Georgia, serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}

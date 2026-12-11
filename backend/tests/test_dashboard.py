@@ -4,7 +4,7 @@ import pytest
 from sqlalchemy import insert
 
 from app import dashboard
-from app.db import activities, contacts, deals, stage_changes
+from app.db import activities, contacts, deals, organizations, stage_changes
 from conftest import ok
 
 TODAY = date(2026, 12, 10)
@@ -48,13 +48,20 @@ def figures(engine):
         (None, 3, "2026-12-05T10:00", date(2026, 12, 1), True),  # done
         (None, 3, "2026-12-09T10:00", None, False),  # no follow-up, newest entry
     ]
+    deal_orgs = {1: 1, 4: 1}  # deal id: organization id; the others have none
     with engine.begin() as conn:
-        conn.execute(insert(contacts).values(id=1, name="Ada", status="lead", created_at=created))
+        conn.execute(
+            insert(organizations),
+            [{"id": 1, "name": "Acme", "created_at": created}, {"id": 2, "name": "Birch", "created_at": created}],
+        )
+        conn.execute(
+            insert(contacts).values(id=1, name="Ada", status="lead", organization_id=2, created_at=created)
+        )
         conn.execute(
             insert(deals),
             [
                 {"id": i, "name": n, "stage": s, "value": v, "probability": p, "close_date": c,
-                 "position": 0, "created_at": created}
+                 "position": 0, "created_at": created, "organization_id": deal_orgs.get(i)}
                 for i, n, s, v, p, c in deal_rows
             ],
         )
@@ -123,6 +130,17 @@ def test_follow_ups(figures):
     assert overdue[0]["deal_name"] == "Open New"
     assert [a["description"] for a in upcoming] == ["Activity 2", "Activity 3"]
     assert upcoming[1]["contact_name"] == "Ada"
+
+
+def test_follow_ups_and_recent_activity_name_the_organization(figures):
+    # The deal's organization, or else the contact's, or none.
+    overdue = figures["follow_ups"]["overdue"]
+    upcoming = figures["follow_ups"]["upcoming"]
+    assert (overdue[0]["organization_id"], overdue[0]["organization_name"]) == (1, "Acme")
+    assert upcoming[0]["organization_name"] is None  # deal 2 has no organization
+    assert (upcoming[1]["organization_id"], upcoming[1]["organization_name"]) == (2, "Birch")
+    won = next(e for e in figures["recent_activity"] if e.get("text") == "Moved from Negotiation to Won")
+    assert won["organization_name"] == "Acme"
 
 
 def test_recent_activity_is_the_last_10_newest_first(figures):

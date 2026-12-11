@@ -77,12 +77,13 @@ Done when: all pytest tests pass, `npm run seed` refills the database, and `npm 
 
 Notes for Phase 2:
 
-- There is no frontend yet, so `npm run dev` starts only the API and `npm test` runs only pytest. Phase 2 adds vite to `dev`, and Vitest and Playwright to `test`.
+- There was no frontend yet, so `npm run dev` started only the API; Phase 2 added vite to it. `npm test` already runs pytest, then Vitest (in the `frontend` workspace), then Playwright, and stops with a failure if any test fails. When the first frontend unit test exists, remove `--passWithNoTests` from `frontend/package.json`, so a broken test setup cannot pass by finding no tests.
+- `playwright.config.ts` already starts the backend on port 8001 with its own database, reset to the sample data each run, and `e2e/api.spec.ts` tests it through the API. Phase 2 adds a second `webServer` for vite on port 5174.
 - `GET /api/health` exists, for Playwright's `webServer` to wait on.
 - A follow-up is upcoming from today up to 7 days ahead (today + 7 included). `status.ts` must match `UPCOMING_DAYS` in `stages.py`.
 - Editing a deal's stage in the form keeps a probability or close date typed in the same edit; otherwise it takes the new stage's.
 
-### Phase 2: App shell, tables, record pages and activities
+### Phase 2: App shell, tables, record pages and activities (done)
 
 Build:
 
@@ -91,22 +92,45 @@ Build:
 - Organization, contact and deal pages with their linked records.
 - Timeline, "Log activity", edit, delete and mark done.
 - `format.ts` and `status.ts` with their Vitest tests.
-- Playwright config, `helpers.ts`, `tables.spec.ts`, `records.spec.ts`, `activities.spec.ts`.
+- Add vite to `playwright.config.ts`, then `helpers.ts`, `tables.spec.ts`, `records.spec.ts`, `activities.spec.ts`.
 
 Done when: every table action works in the browser and survives a refresh, and those e2e tests pass.
 
-### Phase 3: Pipeline and dashboard
+Notes for Phase 3:
+
+- The dashboard already has its header panel (date, three figures, `StageSplitBar`), follow-ups with Done checkboxes and recent activity, because `activities.spec.ts` needed the follow-ups. Phase 3 replaces the "Charts" placeholder panel in `pages/Dashboard.tsx` with the line chart, bar chart and funnel. `Pipeline.tsx` is a placeholder page.
+- `StageSplitBar` and `stageColors()` (in `components/Tags.tsx`) are ready for the pipeline's open-value strip and column pills. `PROBABILITY` in `types.ts` matches `stages.py`.
+- Every mutation refetches all queries (`api/queries.ts`). The pipeline's move needs a real optimistic update on top of that, with rollback on error.
+- `e2e/helpers.ts` has `resetDatabase()`, a `test` that fails on any browser console error (`allowConsoleError()` for an expected one), and table helpers. The drag helper still needs writing.
+- Controlled checkboxes must show their new state at once, or Playwright's `check()` sees no change: see `components/DoneCheckbox.tsx`.
+- `npm run dev` runs the API without `--reload`. On Windows, uvicorn's reload stopped the whole `concurrently` group and left orphaned servers on port 8000. Restart `npm run dev` after a backend change.
+- Vite 8 allows one dev server per project, so the e2e Vite server runs with `--bypass-lock` to work beside `npm run dev`.
+
+### Phase 3: Pipeline and dashboard (done)
 
 Build:
 
 - Pipeline board with dnd-kit (multiple sortable containers): drag between and within columns, drop marker, optimistic update so totals change on drop, "+" per column, open-value strip, smaller Won and Lost columns set apart on the right, late cards.
 - `pipeline.ts` and its Vitest tests.
-- Dashboard: header panel with date and three figures and the stage split bar, line chart and bar chart (Recharts), funnel, follow-ups with Done checkboxes, recent activity.
+- Dashboard: line chart and bar chart (Recharts) and the funnel, in place of the placeholder panel. The header panel, follow-ups and recent activity were built in Phase 2.
 - `pipeline.spec.ts` and `dashboard.spec.ts`.
 
 Done when: drag, drop and refresh keep the order and stage; the dashboard figures match the backend tests' known data; those e2e tests pass.
 
-### Phase 4: Polish and the real run-through
+Notes for Phase 4:
+
+- The board uses dnd-kit's multiple-containers recipe in `pages/pipeline/Board.tsx`, including its custom collision check. Plain `closestCorners` sent a card back and forth between two columns until React stopped with "Maximum update depth exceeded". Keep the recipe if the board changes.
+- `useMoveDeal()` in `api/queries.ts` writes the move to the cached deal list in the drop handler itself, not in `onMutate`. `onMutate` runs a tick later and the board would flash back for a frame.
+- `e2e/helpers.ts` has `drag()`. It presses on the card's right edge, away from the name link, and glides in steps. The pipeline and dashboard specs use a 1440×1200 viewport.
+- The stage colors fail the palette checks for color-blind readers and for small marks on white: Coral and Marigold are close, and Sea Mist reads as grey. The brand fixes those colors, so the charts never rely on color alone: the funnel names each column, every chart has a tooltip, and every chart panel has a Table view.
+- `dashboard.spec.ts` already checks that no page logs an error or a warning. Phase 4's console check can build on it.
+
+What Phase 3 built:
+
+- Pipeline: the strip and totals, six columns with Won and Lost set apart, cards and smaller closed cards, late tags, a striped "Drop here" marker, "+ Add deal" on every column, and totals that change on drop.
+- Dashboard: the revenue line chart with the current month dashed "to date" and the best month labelled, the deals-won bar chart, and the funnel with "% kept". `lib/ticks.ts` picks round axis steps.
+
+### Phase 4: Polish and the real run-through (done)
 
 Build:
 
@@ -116,6 +140,13 @@ Build:
 - Final `docs/STATUS.md`: how to run, how to reset, how to test.
 
 Done when: the manual run-through below is complete with no console errors, and `npm test` is green from a fresh clone.
+
+What Phase 4 did:
+
+- Recent activity now reads as mockup B does ("Call with Dana Okafor" over what was said, "Note on Site tracking" over the note), from `lib/describe.ts`. The grey line under follow-ups and activity is one line, cut with an ellipsis.
+- The top bar sits on a soft shadow instead of a hairline, since `docs/BRAND.md` avoids single-line borders at the top of the page. Leftover placeholder styles are gone, and the page summaries say "1 lead", not "1 leads".
+- The e2e `test` fixture fails on console warnings as well as errors, so every action in the suite is checked. `offline.spec.ts` blocks every request that leaves the computer and checks the three brand fonts still load.
+- Fresh clone: the repo's files were copied to an empty folder outside OneDrive, then `npm ci` and `npm test` passed there. With `npm run dev` from that folder, every section and action was used in Chrome: adding, searching, sorting, filtering and editing in each table; "+ New deal"; logging and editing a call with a follow-up; dragging a deal through Proposal and Negotiation to Won; ticking the follow-up done on the dashboard; deleting an organization (its contacts and deals kept and unlinked) and a note. The console showed no errors or warnings. After a restart every change was still there, and `npm run seed` reset it all.
 
 ## Risks
 
